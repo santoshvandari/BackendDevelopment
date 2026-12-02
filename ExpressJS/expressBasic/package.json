@@ -1,0 +1,12 @@
+{
+  "name": "expressbasic",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "NODE_ENV=production node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
