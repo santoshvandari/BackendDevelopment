@@ -1,7 +1,17 @@
-// Hello World In Express
 import express from "express";
+import cors from "cors";
+import "dotenv/config";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: "*",
+    methods: "*",
+    allowedHeaders: "*",
+    credentials: true,
+  }),
+);
 
 app.get("/", (req, res) => {
   res.json({
@@ -17,10 +27,11 @@ app.get("/error", (req, res) => {
 });
 
 app.get("/items/:id", (req, res) => {
-  const item = ""; // example lookup
+  // const item = ""; // example lookup
+  const item = req.params.id;
 
   if (!item) {
-    return res.status(404).json({error: "Not found"});
+    return res.status(404).json({error: `Not found for id : ${id}`});
   }
 
   return res.json(item);
@@ -35,7 +46,6 @@ app.use((req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-// const HOST = process.env.HOST || "localhost"; # Default (0.0.0.0 / ::)
 
 app.listen(PORT, () => {
   console.log(`API server is listening on ${PORT}`);
