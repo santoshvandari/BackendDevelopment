@@ -1,8 +1,7 @@
 import express from "express";
 import cors from "cors";
-import "dotenv/config";
 
-const app = express();
+export const app = express();
 
 app.use(
   cors({
@@ -43,10 +42,4 @@ app.use((req, res) => {
     error: "Not Found",
     message: `Cannot ${req.method} ${req.originalUrl}`,
   });
-});
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`API server is listening on ${PORT}`);
 });
