@@ -1,0 +1,22 @@
+import * as z from "zod";
+
+import {objectIdRegex} from "../constants/index.js";
+
+const taskValidator = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(5, "Task title must be at least 5 characters long")
+    .max(50, "Task title cannot exceed 50 characters"),
+  description: z
+    .string()
+    .trim()
+    .max(2000, "Description cannot exceed 2000 characters")
+    .optional(),
+  owner: z.string().trim().regex(objectIdRegex, "Invalid owner ID"),
+  due_date: z.coerce.date().refine((date) => date > new Date(), {
+    message: "Due date must be in the future",
+  }),
+  is_completed: z.boolean().default(false),
+});
+export default taskValidator;
