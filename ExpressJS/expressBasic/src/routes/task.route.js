@@ -1,8 +1,20 @@
 import {Router} from "express";
+import {
+  createNewTask,
+  getTaskById,
+  updateExistingTask,
+  updateStatusOfTask,
+} from "../controllers/index.js";
 
 const taskRouter = Router();
 
-taskRouter.route("/:id").get().put().delete();
-taskRouter.get("/:id/status", (req, res) => {});
+// Auth Required for Every Route
+taskRouter.post("/", createNewTask);
+taskRouter
+  .route("/:id")
+  .get(getTaskById)
+  .patch(updateExistingTask)
+  .delete(updateExistingTask);
+taskRouter.get("/:id/status", updateStatusOfTask);
 
 export {taskRouter};

@@ -22,4 +22,12 @@ const usersValidator = z
   })
   .transform(({confirmPassword, ...userData}) => userData);
 
-export {usersValidator};
+const userLoginValidator = z.object({
+  email: z.email("Please provide a valid email address").trim().toLowerCase(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password cannot exceed 128 characters"),
+});
+
+export {usersValidator, userLoginValidator};

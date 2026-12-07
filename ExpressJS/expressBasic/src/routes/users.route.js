@@ -1,11 +1,21 @@
 import {Router} from "express";
-import {registerUser} from "../controllers/index.js";
+import {
+  registerUser,
+  loginuser,
+  updateExistingUser,
+  getCurrentUser,
+  logoutUser,
+} from "../controllers/index.js";
 
 const userRouter = Router();
 
+// Public Route (No Auth)
 userRouter.post("/register", registerUser);
-userRouter.get("/", (req, res) => {
-  res.send("Hello");
-});
+userRouter.post("/login", loginuser);
+userRouter.route("/logout").all(logoutUser);
+
+// Require Authenticated User
+userRouter.put("/", updateExistingUser);
+userRouter.get("/", getCurrentUser);
 
 export {userRouter};
