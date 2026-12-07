@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import {DATABASE_NAME} from "../constants/index.js";
 
 const MONGODB_URL = process.env.MONGODB_URL;
 
@@ -13,7 +14,7 @@ export async function connectDatabase() {
     return mongoose.connection;
   }
 
-  await mongoose.connect(MONGODB_URL, {
+  await mongoose.connect(`${MONGODB_URL}/${DATABASE_NAME}`, {
     serverSelectionTimeoutMS: 5000,
   });
 
