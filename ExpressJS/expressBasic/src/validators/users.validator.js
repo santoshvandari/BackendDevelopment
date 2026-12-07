@@ -22,4 +22,4 @@ const usersValidator = z
   })
   .transform(({confirmPassword, ...userData}) => userData);
 
-export default usersValidator;
+export {usersValidator};

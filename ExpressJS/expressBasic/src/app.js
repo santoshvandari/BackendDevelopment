@@ -1,8 +1,11 @@
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
+import {userRouter, taskRouter} from "./routes/index.js";
 
-export const app = express();
+export const app = express({
+  strict: false,
+});
 
 app.use(
   cors({
@@ -14,10 +17,9 @@ app.use(
 );
 
 // USed to parse the JSON
-app.use(express.json({limit:"10kb"}));
+app.use(express.json({limit: "10kb"}));
 // Used for url
-app.use(express.urlencoded({extended:true}));
-
+app.use(express.urlencoded({extended: true}));
 
 app.get("/", (req, res) => {
   res.json({
@@ -50,6 +52,10 @@ app.get("/health", async (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Register all the Routes
+app.use("/users", userRouter);
+app.use("/task", taskRouter);
 
 // 404 Catch-All Route (must be placed after all other routes)
 app.use((req, res) => {
