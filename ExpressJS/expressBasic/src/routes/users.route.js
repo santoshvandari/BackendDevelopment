@@ -6,6 +6,7 @@ import {
   getCurrentUser,
   logoutUser,
 } from "../controllers/index.js";
+import {verifyJWT} from "../middlewares/index.js";
 
 const userRouter = Router();
 
@@ -15,7 +16,7 @@ userRouter.post("/login", loginuser);
 userRouter.route("/logout").all(logoutUser);
 
 // Require Authenticated User
-userRouter.put("/", updateExistingUser);
-userRouter.get("/", getCurrentUser);
+userRouter.put("/", verifyJWT, updateExistingUser);
+userRouter.get("/", verifyJWT, getCurrentUser);
 
 export {userRouter};

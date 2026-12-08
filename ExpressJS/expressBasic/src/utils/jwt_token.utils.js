@@ -22,7 +22,8 @@ const validateAccessToken = (token) => {
     const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET_KEY);
     return decoded;
   } catch (error) {
-    return {error: true};
+    console.error("ERROR : ",error)
+    return null;
   }
 };
 

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import {userRouter, taskRouter} from "./routes/index.js";
+import cookieParser from "cookie-parser";
 
 export const app = express({
   strict: false,
@@ -20,6 +21,8 @@ app.use(
 app.use(express.json({limit: "10kb"}));
 // Used for url
 app.use(express.urlencoded({extended: true}));
+// Used to parse Cookie
+app.use(cookieParser())
 
 app.get("/", (req, res) => {
   res.json({

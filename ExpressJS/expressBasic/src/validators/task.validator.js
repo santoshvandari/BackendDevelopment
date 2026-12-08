@@ -1,6 +1,5 @@
 import * as z from "zod";
-
-import {objectIdRegex} from "../constants/index.js";
+import { objectIdRegex } from "../constants/index.js";
 
 const taskValidator = z.object({
   title: z
@@ -19,4 +18,18 @@ const taskValidator = z.object({
   }),
   is_completed: z.boolean().default(false),
 });
-export default taskValidator;
+
+const taskUpdateValidator = taskValidator
+  .omit({ owner: true })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update",
+  });
+
+const taskStatusValidator = z.object({
+  is_completed: z.boolean({
+    error: "is_completed must be a boolean (true or false)",
+  }),
+});
+
+export { taskValidator, taskUpdateValidator, taskStatusValidator };

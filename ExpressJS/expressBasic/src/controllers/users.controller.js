@@ -1,4 +1,8 @@
-import {userLoginValidator, usersValidator} from "../validators/index.js";
+import {
+  userLoginValidator,
+  usersValidator,
+  userUpdateValidator,
+} from "../validators/index.js";
 import {User} from "../models/index.js";
 import {comparePassword, generateAccessToken} from "../utils/index.js";
 import {ACCESS_TOKNE_EXPIRES_SECONDS} from "../constants/app.constants.js";
@@ -33,10 +37,8 @@ const registerUser = async (req, res) => {
 
 const loginuser = async (req, res) => {
   try {
-    console.log(req.body);
     const result = userLoginValidator.safeParse(req.body ?? {});
     if (!result.success) {
-      console.log(result);
       return res.status(400).json(result.error.issues);
     }
     const validatedData = result.data;
@@ -89,8 +91,68 @@ const logoutUser = async (req, res) => {
 };
 
 // Auth Required Route
-const updateExistingUser = async (req, res) => {};
-const getCurrentUser = async (req, res) => {};
+const updateExistingUser = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({message: "Unauthorized: Invalid token"});
+    }
+
+    const result = userUpdateValidator.safeParse(req.body ?? {});
+    if (!result.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.issues,
+      });
+    }
+
+    const existingUser = await User.findById(userId);
+    if (!existingUser) {
+      return res.status(404).json({message: "User not found"});
+    }
+
+    // Merge validated fields onto the Mongoose document so pre-save hooks (e.g., password hashing) still run
+    Object.assign(existingUser, result.data);
+    await existingUser.save();
+
+    // Exclude password from the response
+    const userResponse = existingUser.toObject();
+    delete userResponse.password;
+
+    return res.status(200).json({
+      message: "User updated successfully",
+      user: userResponse,
+    });
+  } catch (error) {
+    // Handle duplicate email error from MongoDB (E11000)
+    if (error.code === 11000) {
+      return res.status(409).json({message: "Email is already in use"});
+    }
+
+    console.error("User Update Error:", error);
+    return res.status(500).json({message: "Internal Server Error"});
+  }
+};
+
+const getCurrentUser = async (req, res) => {
+  try {
+    const userInfo = req.user;
+    if (!userInfo) {
+      return res.status(401).json({message: "Invalid JWT Token"});
+    }
+    const user = await User.findById(userInfo?.id).select({
+      password: 0,
+      _id: 0,
+    });
+    if (!user) {
+      return res.status(401).json({message: "Invalid JWT Token"});
+    }
+    res.status(200).json({data: user});
+  } catch (error) {
+    (console.log("ERROR : ", error),
+      res.status(500).json({message: "Internal Server Error"}));
+  }
+};
 
 export {
   registerUser,
