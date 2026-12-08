@@ -8,11 +8,14 @@ export const app = express({
   strict: false,
 });
 
+const allowedOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "*",
-    methods: "*",
-    allowedHeaders: "*",
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
@@ -47,7 +50,7 @@ app.get("/health", async (req, res) => {
     checks.database = "failed";
     overallStatus = "unhealthy";
   }
-  res.json({
+  res.status(overallStatus === "healthy" ? 200 : 503).json({
     status: overallStatus,
     checks: checks,
     service: "ToDo API",
@@ -66,4 +69,18 @@ app.use((req, res) => {
     error: "Not Found",
     message: `Cannot ${req.method} ${req.originalUrl}`,
   });
+});
+
+// Global error handler 
+app.use((err, req, res, next) => {
+  // Malformed JSON, oversized body, etc. from the body parsers
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({message: "Invalid JSON body"});
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({message: "Request body too large"});
+  }
+
+  console.error("Unhandled Error:", err);
+  return res.status(500).json({message: "Internal Server Error"});
 });

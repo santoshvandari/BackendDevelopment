@@ -1,6 +1,7 @@
 // Related to Server Start
 
 import "dotenv/config";
+import mongoose from "mongoose";
 import {connectDatabase} from "./database/index.js";
 import {app} from "./app.js";
 
@@ -14,9 +15,28 @@ async function startServer(app) {
     process.exit(1);
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`API server is listening on ${PORT}`);
   });
+
+  // Graceful shutdown: stop accepting connections, finish in-flight requests, close DB
+  const shutdown = (signal) => {
+    console.log(`${signal} received, shutting down gracefully`);
+    server.close(async () => {
+      await mongoose.connection.close();
+      process.exit(0);
+    });
+    // Force exit if connections don't close in time
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled Rejection:", reason);
+  process.exit(1);
+});
 
 startServer(app);

@@ -53,8 +53,10 @@ const getAllTask = async (req, res) => {
       filter.is_completed = is_completed === "true";
     }
 
-    if (search?.trim()) {
-      filter.title = {$regex: search.trim(), $options: "i"};
+    if (typeof search === "string" && search.trim()) {
+      // Escape regex metacharacters to prevent regex injection / ReDoS
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.title = {$regex: escaped, $options: "i"};
     }
 
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -121,7 +123,7 @@ const updateExistingTask = async (req, res) => {
     const updatedTask = await Task.findOneAndUpdate(
       {_id: id, owner: userId},
       {$set: result.data},
-      {new: true, runValidators: true},
+      {returnDocument: "after", runValidators: true},
     );
 
     if (!updatedTask) {
@@ -182,7 +184,7 @@ const updateStatusOfTask = async (req, res) => {
     const updatedTask = await Task.findOneAndUpdate(
       {_id: id, owner: userId},
       {$set: {is_completed: result.data.is_completed}},
-      {new: true, runValidators: true},
+      {returnDocument: "after", runValidators: true},
     );
 
     if (!updatedTask) {

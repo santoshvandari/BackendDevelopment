@@ -14,7 +14,8 @@ export async function connectDatabase() {
     return mongoose.connection;
   }
 
-  await mongoose.connect(`${MONGODB_URL}/${DATABASE_NAME}`, {
+  await mongoose.connect(MONGODB_URL, {
+    dbName: DATABASE_NAME,
     serverSelectionTimeoutMS: 5000,
   });
 

@@ -30,6 +30,12 @@ const registerUser = async (req, res) => {
       id: newUser.id,
     });
   } catch (err) {
+    // Concurrent registration with the same email hits the unique index
+    if (err.code === 11000) {
+      return res
+        .status(409)
+        .json({message: "User with the given email already exists."});
+    }
     console.error("registerUser error:", err);
     return res.status(500).json({message: "Internal Server Error"});
   }
@@ -50,14 +56,14 @@ const loginuser = async (req, res) => {
       password: 1,
     });
     if (!existingUser) {
-      return res.status(404).json({message: "User doesn't exists"});
+      return res.status(401).json({message: "Invalid email or password"});
     }
     const isValidPassword = await comparePassword(
       validatedData.password,
       existingUser.password,
     );
     if (!isValidPassword) {
-      return res.status(401).json("Invalid Given Credentials");
+      return res.status(401).json({message: "Invalid email or password"});
     }
     const token = generateAccessToken(existingUser._id, existingUser.email);
 

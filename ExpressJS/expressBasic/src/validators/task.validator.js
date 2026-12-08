@@ -21,6 +21,7 @@ const taskValidator = z.object({
 
 const taskUpdateValidator = taskValidator
   .omit({ owner: true })
+  .extend({ is_completed: z.boolean().optional() })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",

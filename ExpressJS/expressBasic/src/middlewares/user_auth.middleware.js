@@ -17,8 +17,7 @@ const verifyJWT = async (req, res, next) => {
     }
     req.user = decodedToken;
     next();
-  } catch (error) {
-    console.log("JWT Verification Error : ", error);
+  } catch {
     res.status(401).json({message: "Invalid Access Token"});
   }
 };
